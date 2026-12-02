@@ -4,11 +4,11 @@ with source as (
 
 renamed as (
     select 
-        desynpuf_id as inpatient_id,
+        desynpuf_id as beneficiary_id,
         clm_id as claim_id,
         strptime(clm_from_dt, '%Y%m%d')::date as claim_start_date,
         strptime(clm_thru_dt, '%Y%m%d')::date as claim_end_date,
-        prvdr_num as provider_institution,
+        prvdr_num as provider_id,
         clm_pmt_amt as payment_amt,
         nch_prmry_pyr_clm_pd_amt as primary_payer_paid_amt,
         at_physn_npi as attending_npi,
