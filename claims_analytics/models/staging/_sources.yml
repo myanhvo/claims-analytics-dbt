@@ -9,3 +9,7 @@ sources:
         description: One row per beneficiary for 2008, all columns loaded as text
       - name: inpatient_claim
         description: inpatient summary data from 08-10, all columns loaded as text
+      - name: beneficiary_summary_2009
+        description: One row per beneficiary for 2009, all columns loaded as text
+      - name: beneficiary_summary_2010
+        description: One row per beneficiary for 2010, all columns loaded as text
