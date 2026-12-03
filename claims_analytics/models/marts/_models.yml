@@ -1,0 +1,169 @@
+version: 2
+
+models:
+  - name: dim_beneficiary
+    description: "CMS beneficiary ID. One row per beneficiary."
+    columns:
+      - name: beneficiary_id
+        description: CMS beneficiary ID. Appears once per year the beneficiary is in the data.
+        data_tests:
+          - unique
+          - not_null
+      - name: latest_file_year
+        description: Year of the beneficiary summary file
+        data_tests:
+          - not_null
+      - name: birth_date
+        description: Beneficiary date of birth
+      - name: death_date
+        description: Beneficiary date of death, if applicable
+      - name: sex
+        description: Beneficiary sex - Male, Female, or Unknown
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Male', 'Female', 'Unknown']
+      - name: race_code
+        description: CMS race code. 1 = White, 2 = Black, 3 = Others, 5 = Hispanic (no code 4). Coarsened by CMS for disclosure protection, so interpret with caution.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['1', '2', '3', '5']
+      - name: state_code
+        description: Numeric CMS state code (not a 2-letter abbreviation)
+      - name: county_code
+        description: Numeric CMS county code
+      - name: has_esrd
+        description: Whether the beneficiary has end-stage renal disease (ESRD)
+      - name: part_a_coverage_months
+        description: Number of months the beneficiary had Part A coverage
+      - name: part_b_coverage_months
+        description: Number of months the beneficiary had Part B coverage
+      - name: hmo_coverage_months
+        description: Number of months the beneficiary had HMO coverage
+      - name: part_d_coverage_months
+        description: Number of months the beneficiary had Part D coverage
+      - name: has_alzheimers
+        description: Whether the beneficiary has Alzheimer's disease
+      - name: has_heart_failure
+        description: Whether the beneficiary has heart failure
+      - name: has_chronic_kidney_disease
+        description: Whether the beneficiary has chronic kidney disease
+      - name: has_cancer
+        description: Whether the beneficiary has cancer
+      - name: has_copd
+        description: Whether the beneficiary has chronic obstructive pulmonary disease (COPD)
+      - name: has_diabetes
+        description: Whether the beneficiary has diabetes
+      - name: has_depression
+        description: Whether the beneficiary has depression
+      - name: has_ischemic_heart_disease
+        description: Whether the beneficiary has ischemic heart disease
+      - name: has_osteoporosis
+        description: Whether the beneficiary has osteoporosis
+      - name: has_rheumatoid_osteo_arthritis
+        description: Whether the beneficiary has rheumatoid or osteoarthritis
+      - name: has_stroke_tia
+        description: Whether the beneficiary has had a stroke or transient ischemic attack (TIA)
+      - name: inpatient_medicare_paid
+        description: Total amount paid by Medicare for inpatient claims for the latest file year
+      - name: inpatient_beneficiary_paid
+        description: Total amount paid by the beneficiary for inpatient claims for the latest file year
+      - name: inpatient_primary_payer_paid
+        description: Total amount paid by the primary payer for inpatient claims for the latest file year
+      - name: outpatient_medicare_paid
+        description: Total amount paid by Medicare for outpatient claims for the latest file year
+      - name: outpatient_beneficiary_paid
+        description: Total amount paid by the beneficiary for outpatient claims for the latest file year
+      - name: outpatient_primary_payer_paid
+        description: Total amount paid by the primary payer for outpatient claims for the latest file year
+      - name: carrier_medicare_paid
+        description: Total amount paid by Medicare for carrier claims for the latest file year
+      - name: carrier_beneficiary_paid
+        description: Total amount paid by the beneficiary for carrier claims for the latest file year
+      - name: carrier_primary_payer_paid
+        description: Total amount paid by the primary payer for carrier claims for the latest file year
+  - name: fct_inpatient_claims
+    description: "Fact table of inpatient claims, one row per claim record. About 68 claim_id values appear on more than one row in the source data. Both rows are kept, so the unique test on claim_id is set to warn rather than fail."
+    columns: 
+      - name: beneficiary_id
+        description: CMS beneficiary ID. One beneficiary can appear on many claims.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_beneficiary')
+                field: beneficiary_id
+      - name: claim_id
+        description: CMS claim ID. Not fully unique in this data, see model description.
+        data_tests:
+          - unique:
+              config:
+                severity: warn
+          - not_null
+      - name: claim_start_date
+        description: Date the inpatient claim started
+      - name: claim_end_date
+        description: Date the inpatient claim ended
+      - name: provider_id
+        description: Unique provider ID from CMS
+      - name: payment_amt
+        description: Total payment amount for the inpatient claim
+      - name: primary_payer_paid_amt
+        description: Amount paid by the primary payer for the inpatient claim
+      - name: attending_npi
+        description: National Provider Identifier (NPI) of the attending provider for the inpatient claim
+      - name: operating_npi
+        description: National Provider Identifier (NPI) of the operating provider for the inpatient claim 
+      - name: other_npi
+        description: National Provider Identifier (NPI) of other providers for the inpatient claim  
+      - name: admission_date
+        description: Date of admission for the inpatient claim
+      - name: admission_icd9_code
+        description: ICD-9 code for the admission diagnosis of the inpatient claim
+      - name: pass_through_per_diem_amt
+        description: Pass-through per diem amount for the inpatient claim
+      - name: inpatient_deductible_amt
+        description: Inpatient deductible amount for the inpatient claim
+      - name: coinsurance_liability_amt
+        description: Coinsurance liability amount for the inpatient claim
+      - name: blood_deductible_liability_amt
+        description: Blood deductible liability amount for the inpatient claim
+      - name: utilization_day_count
+        description: Number of days of utilization for the inpatient claim
+      - name: discharge_date
+        description: Date of discharge for the inpatient claim
+      - name: diag_group_code
+        description: Diagnosis group code for the inpatient claim
+      - name: diag_code_1
+        description: Primary diagnosis code for the inpatient claim
+      - name: diag_code_2
+        description: Secondary diagnosis code for the inpatient claim 
+      - name: diag_code_3
+        description: Tertiary diagnosis code for the inpatient claim
+      - name: diag_code_4
+        description: Quaternary diagnosis code for the inpatient claim
+      - name: diag_code_5
+        description: Quinary diagnosis code for the inpatient claim
+      - name: diag_code_6
+        description: Senary diagnosis code for the inpatient claim
+      - name: diag_code_7
+        description: Septenary diagnosis code for the inpatient claim
+      - name: diag_code_8
+        description: Octonary diagnosis code for the inpatient claim
+      - name: diag_code_9
+        description: Nonary diagnosis code for the inpatient claim
+      - name: diag_code_10
+        description: Denary diagnosis code for the inpatient claim
+      - name: proc_code_1
+        description: Primary procedure code for the inpatient claim
+      - name: proc_code_2
+        description: Secondary procedure code for the inpatient claim
+      - name: proc_code_3
+        description: Tertiary procedure code for the inpatient claim
+      - name: proc_code_4
+        description: Quaternary procedure code for the inpatient claim
+      - name: proc_code_5
+        description: Quinary procedure code for the inpatient claim
+      - name: proc_code_6
+        description: Senary procedure code for the inpatient claim

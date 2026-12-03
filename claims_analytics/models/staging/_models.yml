@@ -95,7 +95,7 @@ models:
                 to: ref('stg_cms__beneficiaries_2008')
                 field: beneficiary_id
       - name: claim_id
-        description: CMS claim ID. Not fully unique in this data, see model description.
+        description: CMS claim ID. Not fully unique in this data, see model description. About 68 claim_id values appear on more than one row in the source data. Both rows are kept, so the unique test on claim_id is set to warn rather than fail.
         data_tests:
           - unique:
               config:
