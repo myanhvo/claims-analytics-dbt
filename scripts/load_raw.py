@@ -7,7 +7,9 @@ RAW_DIR = "claims_analytics/data/raw"
 
 files_to_load = {
     "raw.beneficiary_summary_2008": f"{RAW_DIR}/DE1_0_2008_Beneficiary_Summary_File_Sample_1.csv",
-    "raw.inpatient_claim": f"{RAW_DIR}/DE1_0_2008_to_2010_Inpatient_Claims_Sample_1.csv"
+    "raw.inpatient_claim": f"{RAW_DIR}/DE1_0_2008_to_2010_Inpatient_Claims_Sample_1.csv",
+    "raw.beneficiary_summary_2009": f"{RAW_DIR}/DE1_0_2009_Beneficiary_Summary_File_Sample_1.csv",
+    "raw.beneficiary_summary_2010": f"{RAW_DIR}/DE1_0_2010_Beneficiary_Summary_File_Sample_1.csv"
 }
 
 con = duckdb.connect(DB_PATH)
