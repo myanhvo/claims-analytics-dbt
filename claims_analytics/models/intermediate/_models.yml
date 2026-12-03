@@ -1,0 +1,90 @@
+version: 2
+
+models:
+  - name: int_cms__beneficiaries_yearly
+    description: "One row per beneficiary per year, 2008-2010."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - beneficiary_id
+              - file_year
+    columns:
+      - name: beneficiary_id
+        description: CMS beneficiary ID. Appears once per year the beneficiary is in the data.
+        data_tests:
+          - not_null
+      - name: file_year
+        description: Year of the beneficiary summary file
+        data_tests:
+          - not_null
+      - name: birth_date
+        description: Beneficiary date of birth
+      - name: death_date
+        description: Beneficiary date of death, if applicable
+      - name: sex
+        description: Beneficiary sex - Male, Female, or Unknown
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Male', 'Female', 'Unknown']
+      - name: race_code
+        description: CMS race code. 1 = White, 2 = Black, 3 = Others, 5 = Hispanic (no code 4). Coarsened by CMS for disclosure protection, so interpret with caution.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['1', '2', '3', '5']
+      - name: state_code
+        description: Numeric CMS state code (not a 2-letter abbreviation)
+      - name: county_code
+        description: Numeric CMS county code
+      - name: has_esrd
+        description: Whether the beneficiary has end-stage renal disease (ESRD)
+      - name: part_a_coverage_months
+        description: Number of months the beneficiary had Part A coverage
+      - name: part_b_coverage_months
+        description: Number of months the beneficiary had Part B coverage
+      - name: hmo_coverage_months
+        description: Number of months the beneficiary had HMO coverage
+      - name: part_d_coverage_months
+        description: Number of months the beneficiary had Part D coverage
+      - name: has_alzheimers
+        description: Whether the beneficiary has Alzheimer's disease
+      - name: has_heart_failure
+        description: Whether the beneficiary has heart failure
+      - name: has_chronic_kidney_disease
+        description: Whether the beneficiary has chronic kidney disease
+      - name: has_cancer
+        description: Whether the beneficiary has cancer
+      - name: has_copd
+        description: Whether the beneficiary has chronic obstructive pulmonary disease (COPD)
+      - name: has_diabetes
+        description: Whether the beneficiary has diabetes
+      - name: has_depression
+        description: Whether the beneficiary has depression
+      - name: has_ischemic_heart_disease
+        description: Whether the beneficiary has ischemic heart disease
+      - name: has_osteoporosis
+        description: Whether the beneficiary has osteoporosis
+      - name: has_rheumatoid_osteo_arthritis
+        description: Whether the beneficiary has rheumatoid or osteoarthritis
+      - name: has_stroke_tia
+        description: Whether the beneficiary has had a stroke or transient ischemic attack (TIA)
+      - name: inpatient_medicare_paid
+        description: Total amount paid by Medicare for inpatient claims
+      - name: inpatient_beneficiary_paid
+        description: Total amount paid by the beneficiary for inpatient claims
+      - name: inpatient_primary_payer_paid
+        description: Total amount paid by the primary payer for inpatient claims
+      - name: outpatient_medicare_paid
+        description: Total amount paid by Medicare for outpatient claims
+      - name: outpatient_beneficiary_paid
+        description: Total amount paid by the beneficiary for outpatient claims
+      - name: outpatient_primary_payer_paid
+        description: Total amount paid by the primary payer for outpatient claims
+      - name: carrier_medicare_paid
+        description: Total amount paid by Medicare for carrier claims
+      - name: carrier_beneficiary_paid
+        description: Total amount paid by the beneficiary for carrier claims
+      - name: carrier_primary_payer_paid
+        description: Total amount paid by the primary payer for carrier claims
