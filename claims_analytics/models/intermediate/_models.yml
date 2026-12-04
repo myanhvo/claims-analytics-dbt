@@ -88,3 +88,19 @@ models:
         description: Total amount paid by the beneficiary for carrier claims
       - name: carrier_primary_payer_paid
         description: Total amount paid by the primary payer for carrier claims
+      - name: state_abbr
+        description: 2-letter state abbreviation, derived from state_code using the cms_state_codes source table
+      - name: state_name
+        description: Full state name, derived from state_code using the cms_state_codes source table
+      - name: race_label
+        description: Race label, derived from race_code using the cms_race_codes source table
+      - name: chronic_condition_count
+        description: Count of chronic conditions the beneficiary has, derived from the chronic condition flags in the beneficiary summary files
+      - name: total_medicare_paid
+        description: Total amount paid by Medicare across all claim types
+      - name: total_beneficiary_paid
+        description: Total amount paid by the beneficiary across all claim types
+      - name: total_primary_payer_paid
+        description: Total amount paid by the primary payer across all claim types
+      - name: total_healthcare_spend
+        description: Total healthcare spend across all claim types, sum of total_medicare_paid, total_beneficiary_paid, and total_primary_payer_paid
