@@ -2,10 +2,10 @@ version: 2
 
 models:
   - name: dim_beneficiary
-    description: "CMS beneficiary ID. Unique CMS beneficiary ID (one row per beneficiary)."
+    description: "Dimension table of Medicare beneficiaries, one row per beneficiary using their latest available file year (2008-2010)."
     columns:
       - name: beneficiary_id
-        description: CMS beneficiary ID. Appears once per year the beneficiary is in the data.
+        description: "Unique CMS beneficiary ID (one row per beneficiary)."
         data_tests:
           - unique
           - not_null
@@ -105,6 +105,8 @@ models:
         data_tests:
           - not_null
       - name: claim_segment
+        data_tests:
+          - not_null
         description: CMS claim segment. Each claim can have multiple segments, each with its own claim.
       - name: claim_start_date
         description: Date the inpatient claim started

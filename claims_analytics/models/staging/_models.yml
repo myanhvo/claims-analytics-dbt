@@ -102,6 +102,8 @@ models:
           - not_null
       - name: claim_segment
         description: CMS claim segment. Each claim can have multiple segments, each with its own claim
+        data_tests:
+          - not_null
       - name: claim_start_date
         description: Date the inpatient claim started
       - name: claim_end_date
@@ -189,7 +191,7 @@ models:
         data_tests:
           - accepted_values:
               arguments:
-              values: ['Male', 'Female', 'Unknown']
+                values: ['Male', 'Female', 'Unknown']
       - name: race_code
         description: CMS race code. 1 = White, 2 = Black, 3 = Others, 5 = Hispanic (no code 4). Coarsened by CMS for disclosure protection, so interpret with caution.
         data_tests:
@@ -271,7 +273,7 @@ models:
         data_tests:
           - accepted_values:
               arguments:
-              values: ['Male', 'Female', 'Unknown']
+                values: ['Male', 'Female', 'Unknown']
       - name: race_code
         description: CMS race code. 1 = White, 2 = Black, 3 = Others, 5 = Hispanic (no code 4). Coarsened by CMS for disclosure protection, so interpret with caution.
         data_tests:
