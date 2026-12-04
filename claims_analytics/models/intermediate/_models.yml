@@ -34,8 +34,17 @@ models:
           - accepted_values:
               arguments:
                 values: ['1', '2', '3', '5']
+          - relationships:
+              arguments:
+                to: ref('cms_race_codes')
+                field: race_code
       - name: state_code
         description: Numeric CMS state code (not a 2-letter abbreviation)
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('cms_state_codes')
+                field: state_code
       - name: county_code
         description: Numeric CMS county code
       - name: has_esrd
