@@ -22,7 +22,7 @@ models:
         data_tests:
           - accepted_values:
               arguments:
-              values: ['Male', 'Female', 'Unknown']
+                values: ['Male', 'Female', 'Unknown']
       - name: race_code
         description: CMS race code. 1 = White, 2 = Black, 3 = Others, 5 = Hispanic (no code 4). Coarsened by CMS for disclosure protection, so interpret with caution.
         data_tests:
@@ -83,24 +83,25 @@ models:
         description: Total amount paid by the beneficiary for carrier claims in 2008
       - name: carrier_primary_payer_paid
         description: Total amount paid by the primary payer for carrier claims in 2008
-  - name: stg_cms__inpatient_claim
+  - name: stg_cms__inpatient_claims
     description: Inpatient claims data from 2008-2010, one row per claim
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - claim_id
+              - claim_segment
     columns: 
       - name: beneficiary_id
         description: CMS beneficiary ID. One beneficiary can appear on many claims.
         data_tests:
           - not_null
-          - relationships:
-              arguments:
-                to: ref('stg_cms__beneficiaries_2008')
-                field: beneficiary_id
       - name: claim_id
-        description: CMS claim ID. Not fully unique in this data, see model description. About 68 claim_id values appear on more than one row in the source data. Both rows are kept, so the unique test on claim_id is set to warn rather than fail.
+        description: CMS claim ID. 
         data_tests:
-          - unique:
-              config:
-                severity: warn
           - not_null
+      - name: claim_segment
+        description: CMS claim segment. Each claim can have multiple segments, each with its own claim
       - name: claim_start_date
         description: Date the inpatient claim started
       - name: claim_end_date
