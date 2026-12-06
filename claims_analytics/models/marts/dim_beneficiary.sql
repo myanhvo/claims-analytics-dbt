@@ -3,9 +3,13 @@ select
     file_year as latest_file_year,
     birth_date,
     death_date,
+    death_date is not null as is_deceased,
     sex,
     race_code,
+    race_label,
     state_code,
+    state_abbr,
+    state_name,
     county_code,
     has_esrd,
     part_a_coverage_months,
@@ -23,15 +27,7 @@ select
     has_osteoporosis,
     has_rheumatoid_osteo_arthritis,
     has_stroke_tia,
-    inpatient_medicare_paid,
-    inpatient_beneficiary_paid,
-    inpatient_primary_payer_paid,
-    outpatient_medicare_paid,
-    outpatient_beneficiary_paid,
-    outpatient_primary_payer_paid,
-    carrier_medicare_paid,
-    carrier_beneficiary_paid,
-    carrier_primary_payer_paid
+    chronic_condition_count
 from {{ ref('int_cms__beneficiaries_yearly') }}
 qualify row_number() over (
     partition by beneficiary_id

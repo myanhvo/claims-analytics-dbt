@@ -65,24 +65,70 @@ models:
         description: Whether the beneficiary has rheumatoid or osteoarthritis
       - name: has_stroke_tia
         description: Whether the beneficiary has had a stroke or transient ischemic attack (TIA)
+      - name: chronic_condition_count
+        description: Count of chronic conditions the beneficiary has, based on the CMS chronic condition flags in the beneficiary summary files
+  - name: fct_beneficiary_annual_summary
+    description: "Fact table of annual summary data for Medicare beneficiaries, one row per beneficiary per year."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - beneficiary_id
+              - file_year
+    columns:
+      - name: beneficiary_year_sk
+        description: Surrogate key for the beneficiary-year combination
+        data_tests:
+          - unique
+          - not_null
+      - name: beneficiary_id
+        description: CMS beneficiary ID. One beneficiary can appear in multiple years.
+        data_tests:
+          - not_null
+          - relationships:  
+              arguments:
+                to: ref('dim_beneficiary')
+                field: beneficiary_id
+      - name: file_year
+        description: Year of the beneficiary summary file
+        data_tests:
+          - not_null
+      - name: part_a_coverage_months
+        description: Number of months the beneficiary had Part A coverage in the given year
+      - name: part_b_coverage_months
+        description: Number of months the beneficiary had Part B coverage in the given year
+      - name: hmo_coverage_months
+        description: Number of months the beneficiary had HMO coverage in the given year
+      - name: part_d_coverage_months
+        description: Number of months the beneficiary had Part D coverage in the given year
+      - name: chronic_condition_count
+        description: Count of chronic conditions the beneficiary has in the given year, based on the CMS chronic condition flags in the beneficiary summary files
       - name: inpatient_medicare_paid
-        description: Total amount paid by Medicare for inpatient claims for the latest file year
-      - name: inpatient_beneficiary_paid
-        description: Total amount paid by the beneficiary for inpatient claims for the latest file year
-      - name: inpatient_primary_payer_paid
-        description: Total amount paid by the primary payer for inpatient claims for the latest file year
+        description: Total amount paid by Medicare for inpatient claims in the given year
       - name: outpatient_medicare_paid
-        description: Total amount paid by Medicare for outpatient claims for the latest file year
-      - name: outpatient_beneficiary_paid
-        description: Total amount paid by the beneficiary for outpatient claims for the latest file year
-      - name: outpatient_primary_payer_paid
-        description: Total amount paid by the primary payer for outpatient claims for the latest file year
+        description: Total amount paid by Medicare for outpatient claims in the given year
       - name: carrier_medicare_paid
-        description: Total amount paid by Medicare for carrier claims for the latest file year
+        description: Total amount paid by Medicare for carrier claims in the given year
+      - name: total_medicare_paid
+        description: Total amount paid by Medicare for all claims in the given year
+      - name: inpatient_beneficiary_paid
+        description: Total amount paid by the beneficiary for inpatient claims in the given year
+      - name: outpatient_beneficiary_paid
+        description: Total amount paid by the beneficiary for outpatient claims in the given year
       - name: carrier_beneficiary_paid
-        description: Total amount paid by the beneficiary for carrier claims for the latest file year
+        description: Total amount paid by the beneficiary for carrier claims in the given year
+      - name: total_beneficiary_paid
+        description: Total amount paid by the beneficiary for all claims in the given year
+      - name: inpatient_primary_payer_paid
+        description: Total amount paid by the primary payer for inpatient claims in the given year
+      - name: outpatient_primary_payer_paid
+        description: Total amount paid by the primary payer for outpatient claims in the given year
       - name: carrier_primary_payer_paid
-        description: Total amount paid by the primary payer for carrier claims for the latest file year
+        description: Total amount paid by the primary payer for carrier claims in the given year
+      - name: total_primary_payer_paid
+        description: Total amount paid by the primary payer for all claims in the given year
+      - name: total_healthcare_spend
+        description: Total healthcare spend for the beneficiary in the given year, including Medicare paid, beneficiary paid, and primary payer paid amounts
   - name: fct_inpatient_claims
     description: "Fact table of inpatient claims, one row per claim record."
     data_tests:
@@ -92,6 +138,11 @@ models:
               - claim_id
               - claim_segment
     columns: 
+      - name: inpatient_claim_sk
+        description: Surrogate key for the inpatient claim record
+        data_tests:
+          - unique
+          - not_null
       - name: beneficiary_id
         description: CMS beneficiary ID. One beneficiary can appear on many claims.
         data_tests:
@@ -108,26 +159,38 @@ models:
         data_tests:
           - not_null
         description: CMS claim segment. Each claim can have multiple segments, each with its own claim.
-      - name: claim_start_date
-        description: Date the inpatient claim started
-      - name: claim_end_date
-        description: Date the inpatient claim ended
+      - name: state_abbr
+        description: 2-letter state abbreviation for the provider of the inpatient claim
+      - name: state_name
+        description: Full state name for the provider of the inpatient claim
       - name: provider_id
         description: Unique provider ID from CMS
-      - name: payment_amt
-        description: Total payment amount for the inpatient claim
-      - name: primary_payer_paid_amt
-        description: Amount paid by the primary payer for the inpatient claim
       - name: attending_npi
         description: National Provider Identifier (NPI) of the attending provider for the inpatient claim
       - name: operating_npi
         description: National Provider Identifier (NPI) of the operating provider for the inpatient claim 
       - name: other_npi
         description: National Provider Identifier (NPI) of other providers for the inpatient claim  
+      - name: claim_start_date
+        description: Date the inpatient claim started
+      - name: claim_end_date
+        description: Date the inpatient claim ended
+      - name: claim_year
+        description: Year of the inpatient claim
       - name: admission_date
         description: Date of admission for the inpatient claim
-      - name: admission_icd9_code
-        description: ICD-9 code for the admission diagnosis of the inpatient claim
+      - name: discharge_date
+        description: Date of discharge for the inpatient claim
+      - name: length_of_stay_days
+        description: Length of stay in days for the inpatient claim
+      - name: utilization_day_count
+        description: Number of days of utilization for the inpatient claim
+      - name: age_at_admission
+        description: Age of the beneficiary at the time of admission for the inpatient claim
+      - name: payment_amt
+        description: Total payment amount for the inpatient claim
+      - name: primary_payer_paid_amt
+        description: Amount paid by the primary payer for the inpatient claim
       - name: pass_through_per_diem_amt
         description: Pass-through per diem amount for the inpatient claim
       - name: inpatient_deductible_amt
@@ -136,10 +199,16 @@ models:
         description: Coinsurance liability amount for the inpatient claim
       - name: blood_deductible_liability_amt
         description: Blood deductible liability amount for the inpatient claim
-      - name: utilization_day_count
-        description: Number of days of utilization for the inpatient claim
-      - name: discharge_date
-        description: Date of discharge for the inpatient claim
+      - name: total_beneficiary_cost_amt
+        description: Total amount paid by the beneficiary for the inpatient claim
+      - name: total_claim_cost_amt
+        description: Total cost amount for the inpatient claim
+      - name: days_since_prev_discharge
+        description: Number of days since the beneficiary's previous discharge for an inpatient claim. Null if this is the beneficiary's first inpatient claim.
+      - name: is_readmission_30d
+        description: Whether the inpatient claim is a readmission within 30 days of the previous discharge for the beneficiary. Null if this is the beneficiary's first inpatient claim.
+      - name: admission_icd9_code
+        description: ICD-9 code for the admission diagnosis of the inpatient claim
       - name: diag_group_code
         description: Diagnosis group code for the inpatient claim
       - name: diag_code_1
@@ -174,3 +243,41 @@ models:
         description: Quinary procedure code for the inpatient claim
       - name: proc_code_6
         description: Senary procedure code for the inpatient claim
+  - name: mart_inpatient_metrics_by_state_year
+    description: "Aggregate metrics for inpatient claims, grouped by year and state."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - claim_year
+              - state_abbr
+    columns: 
+      - name: claim_year
+        description: Year of the inpatient claims
+        data_tests:
+          - not_null
+      - name: state_abbr
+        description: 2-letter state abbreviation for the provider of the inpatient claims
+        data_tests:
+          - not_null
+      - name: state_name
+        description: Full state name for the provider of the inpatient claims
+      - name: claim_segment_count
+        description: Count of claim segments for inpatient claims in the given year and state
+      - name: unique_claim_count
+        description: Count of unique claims for inpatient claims in the given year and state
+      - name: unique_beneficiaries
+        description: Count of unique beneficiaries for inpatient claims in the given year and state
+      - name: total_medicare_paid
+        description: Total amount paid by Medicare for inpatient claims in the given year and state
+      - name: total_beneficiary_cost
+        description: Total amount paid by beneficiaries for inpatient claims in the given year and state
+      - name: total_claim_cost
+        description: Total cost amount for inpatient claims in the given year and state
+      - name: avg_medicare_paid_per_claim
+        description: Average amount paid by Medicare per claim for inpatient claims in the given year and state
+      - name: avg_length_of_stay_days
+        description: Average length of stay in days for inpatient claims in the given year and state
+      - name: readmission_30d_rate
+        description: Rate of readmissions within 30 days for inpatient claims in the given year and state
+        
