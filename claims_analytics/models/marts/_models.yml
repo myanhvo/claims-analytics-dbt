@@ -17,6 +17,8 @@ models:
         description: Beneficiary date of birth
       - name: death_date
         description: Beneficiary date of death, if applicable
+      - name: is_deceased
+        description: Whether the beneficiary is deceased
       - name: sex
         description: Beneficiary sex - Male, Female, or Unknown
         data_tests:
@@ -29,8 +31,16 @@ models:
           - accepted_values:
               arguments:
                 values: ['1', '2', '3', '5']
+      - name: race_label
+        description: Human-readable race label based on the CMS race code
       - name: state_code
         description: Numeric CMS state code (not a 2-letter abbreviation)
+      - name: state_abbr
+        description: "2-letter state abbreviation for the beneficiary's state of residence"
+        data_tests:
+          - not_null
+      - name: state_name
+        description: "Full state name for the beneficiary's state of residence"
       - name: county_code
         description: Numeric CMS county code
       - name: has_esrd
@@ -93,6 +103,10 @@ models:
         description: Year of the beneficiary summary file
         data_tests:
           - not_null
+      - name: state_abbr
+        description: "2-letter state abbreviation for the beneficiary's state of residence"
+      - name: state_name
+        description: "Full state name for the beneficiary's state of residence"
       - name: part_a_coverage_months
         description: Number of months the beneficiary had Part A coverage in the given year
       - name: part_b_coverage_months
@@ -162,7 +176,7 @@ models:
       - name: state_abbr
         description: 2-letter state abbreviation for the provider of the inpatient claim
       - name: state_name
-        description: Full state name for the provider of the inpatient claim
+        description: "Full state name for the beneficiary's state of residence"
       - name: provider_id
         description: Unique provider ID from CMS
       - name: attending_npi
@@ -206,7 +220,7 @@ models:
       - name: days_since_prev_discharge
         description: Number of days since the beneficiary's previous discharge for an inpatient claim. Null if this is the beneficiary's first inpatient claim.
       - name: is_readmission_30d
-        description: Whether the inpatient claim is a readmission within 30 days of the previous discharge for the beneficiary. Null if this is the beneficiary's first inpatient claim.
+        description: Whether the inpatient claim is a readmission within 30 days of the previous discharge for the beneficiary. False if this is the beneficiary's first inpatient claim.
       - name: admission_icd9_code
         description: ICD-9 code for the admission diagnosis of the inpatient claim
       - name: diag_group_code
@@ -257,11 +271,11 @@ models:
         data_tests:
           - not_null
       - name: state_abbr
-        description: 2-letter state abbreviation for the provider of the inpatient claims
+        description: "2-letter state abbreviation for the beneficiary's state of residence"
         data_tests:
           - not_null
       - name: state_name
-        description: Full state name for the provider of the inpatient claims
+        description: "Full state name for the beneficiary's state of residence"
       - name: claim_segment_count
         description: Count of claim segments for inpatient claims in the given year and state
       - name: unique_claim_count
@@ -280,4 +294,3 @@ models:
         description: Average length of stay in days for inpatient claims in the given year and state
       - name: readmission_30d_rate
         description: Rate of readmissions within 30 days for inpatient claims in the given year and state
-        
