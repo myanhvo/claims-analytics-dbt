@@ -172,9 +172,9 @@ models:
       - name: claim_segment
         data_tests:
           - not_null
-        description: CMS claim segment. Each claim can have multiple segments, each with its own claim.
+        description: CMS claim segment. Each claim can have multiple segments, each with its own claim
       - name: state_abbr
-        description: 2-letter state abbreviation for the provider of the inpatient claim
+        description: "2-letter state abbreviation of the beneficiary’s state of residence"
       - name: state_name
         description: "Full state name for the beneficiary's state of residence"
       - name: provider_id
