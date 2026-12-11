@@ -10,7 +10,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
-# SECTION 1: Config (table_name -> (csv_filename, required_columns))
+#Config (table_name -> (csv_filename, required_columns))
 TABLES = {
     "beneficiary_summary_2008": (
         "DE1_0_2008_Beneficiary_Summary_File_Sample_1.csv",
@@ -30,8 +30,7 @@ TABLES = {
     )
 }
 
-# SECTION 2: Worker function (handles ONE table)
-# Paste the load_single_table(...) function from my previous message right here!
+# Worker function (handles ONE table)
 from pathlib import Path
 import duckdb
 
@@ -71,7 +70,7 @@ def load_single_table(
     """)
     return con.execute(f"SELECT COUNT(*) FROM raw.{table_name}").fetchone()[0]
 
-# SECTION 3: Loop function (calls the worker once per table)
+# Loop function (calls the worker once per table)
 def load_all(raw_dir: Path, bronze_dir: Path, db_path: Path) -> dict[str, int]:
     row_counts = {}
     with duckdb.connect(str(db_path)) as con:
@@ -86,7 +85,7 @@ def load_all(raw_dir: Path, bronze_dir: Path, db_path: Path) -> dict[str, int]:
     return row_counts
 
 
-# SECTION 4: CLI Entrypoint (only runs when executed from terminal, NOT when imported by pytest!)
+# CLI Entrypoint (only runs when executed from terminal, NOT when imported by pytest!)
 def main() -> None:
     parser = argparse.ArgumentParser(description="Load raw CMS CSVs into Parquet and DuckDB.")
     parser.add_argument("--raw-dir", default="claims_analytics/data/raw")
